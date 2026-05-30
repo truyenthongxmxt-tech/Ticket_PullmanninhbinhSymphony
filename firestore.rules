@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\\\-]+$');
+    }
+
+    // 2. Seats Collection
+    match /seats/{seatId} {
+      // Anyone can see seat availability status
+      allow read: if true;
+      
+      // Allow create for valid seat patterns (protecting schema)
+      allow create: if isValidId(seatId) && 
+        request.resource.data.id == seatId &&
+        request.resource.data.category is string &&
+        request.resource.data.number is int &&
+        request.resource.data.price is int &&
+        request.resource.data.status is string;
+      
+      // Update allowed for locking or booking.
+      // We validate the seatId path parameter and ensure we're not injecting trash data.
+      allow update: if isValidId(seatId) && (
+        // Allow state change for locking (e.g., from available to locked, or unlocking)
+        (request.resource.data.status == "locked" || request.resource.data.status == "available" || request.resource.data.status == "booked")
+      );
+    }
+
+    // 3. Orders Collection
+    match /orders/{orderId} {
+      // Allow read/list of orders
+      allow read: if true;
+      
+      // Anyone can create an order.
+      allow create: if isValidId(orderId) && 
+        request.resource.data.customerName is string &&
+        request.resource.data.customerEmail is string &&
+        request.resource.data.customerPhone is string &&
+        request.resource.data.seatIds is list &&
+        request.resource.data.totalAmount is int &&
+        request.resource.data.status is string;
+        
+      allow update: if isValidId(orderId) && (
+        // Admin or internal system update (such as marking paid)
+        (request.resource.data.status == "paid" || request.resource.data.status == "failed")
+      );
+    }
+  }
+}

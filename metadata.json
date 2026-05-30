@@ -1,0 +1,6 @@
+{
+  "name": "Đặt Vé Ca Nhạc Realtime",
+  "description": "Hệ thống đặt vé ca nhạc trực tuyến, chọn ghế trực tiếp theo sơ đồ thời gian thực, tích hợp thanh toán nhanh và email xác nhận tự động.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

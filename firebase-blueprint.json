@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "Seat": {
+      "title": "Seat",
+      "description": "Represents a single seat in the concert hall",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the seat, e.g., SVIP-199 or Gold-05"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["svip", "platinum", "gold", "silver", "standard"],
+          "description": "The category of the seat"
+        },
+        "number": {
+          "type": "integer",
+          "description": "Seat number within the category or block"
+        },
+        "price": {
+          "type": "integer",
+          "description": "Price of the seat in VND"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["available", "locked", "booked"],
+          "description": "Current status of the seat"
+        },
+        "lockedBy": {
+          "type": "string",
+          "description": "User ID or unique session holding the seat lock"
+        },
+        "lockedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the seat was locked"
+        },
+        "bookedBy": {
+          "type": "string",
+          "description": "User email or identifier who successfully purchased the seat"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of the last update"
+        }
+      },
+      "required": ["id", "category", "number", "price", "status", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Ticket booking order details",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the order"
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Name of the ticket buyer"
+        },
+        "customerEmail": {
+          "type": "string",
+          "description": "Email for sending confirmation"
+        },
+        "customerPhone": {
+          "type": "string",
+          "description": "Phone number of the buyer"
+        },
+        "seatIds": {
+          "type": "array",
+          "description": "List of booked seat IDs"
+        },
+        "totalAmount": {
+          "type": "integer",
+          "description": "Total payment in VND"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "paid", "failed"],
+          "description": "State of payment and booking"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Payment gateway selected (e.g. momo, vnpay, bank_transfer)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Booking creation time"
+        }
+      },
+      "required": [
+        "id",
+        "customerName",
+        "customerEmail",
+        "customerPhone",
+        "seatIds",
+        "totalAmount",
+        "status",
+        "paymentMethod",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/seats/{seatId}": {
+      "schema": "Seat",
+      "description": "Collection of all concert seats and their current statuses"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Collection of all ticket purchases and orders"
+    }
+  }
+}
